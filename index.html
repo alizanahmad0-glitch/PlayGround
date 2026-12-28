@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080914">
+<link rel="icon" href="data:,">
+<title>Shadow Rise — The Hollow</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--ink:#f4f0ff;--muted:#a8a1bf;--violet:#a57cff;--pink:#ff5baf;--cyan:#79eaff;--panel:rgba(13,12,29,.76)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080914;color:var(--ink);font-family:'DM Sans',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}canvas{position:fixed;inset:0;display:block;z-index:0}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 38%,rgba(4,4,14,.25) 75%,rgba(4,4,14,.8) 130%)}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:clamp(14px,2.5vw,30px);display:flex;flex-direction:column;justify-content:space-between}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px}.sigil{width:38px;height:38px;border:1px solid #a17aff88;border-radius:12px;display:grid;place-items:center;transform:rotate(45deg);background:#3c216d42;box-shadow:0 0 25px #8d4dff33}.sigil span{transform:rotate(-45deg);font-size:21px;color:#c4a5ff}.brand-name{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:2.8px;line-height:1}.brand-sub{margin-top:4px;color:#9b91b7;font-size:9px;letter-spacing:2.3px;font-weight:700}.stats{display:flex;gap:9px}.stat{min-width:92px;padding:9px 14px;background:var(--panel);border:1px solid #ffffff12;border-radius:10px;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0002}.stat-label{font-size:9px;letter-spacing:1.6px;color:var(--muted);font-weight:700}.stat-value{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.6px;margin-top:1px}.wave-value{color:#d5bfff}
+.center-top{position:absolute;top:clamp(80px,12vh,125px);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}.wave-kicker{font-size:9px;letter-spacing:3px;color:#b4a8cc;font-weight:700;text-transform:uppercase}.wave-title{font:700 clamp(23px,4vw,35px) 'Barlow Condensed',sans-serif;letter-spacing:3px;text-shadow:0 0 25px #bc8cff7a}.enemy-count{margin-top:2px;font-size:11px;color:#c4bbd9;letter-spacing:1px}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.player-panel{width:min(300px,42vw)}.level-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:10px;letter-spacing:1.3px;font-weight:700;color:#c8bedf}.level-tag{color:#c7a8ff}.bar{height:7px;background:#242035;border-radius:10px;overflow:hidden;border:1px solid #ffffff0c}.bar-fill{height:100%;width:100%;border-radius:10px;transition:width .18s ease;box-shadow:0 0 12px currentColor}.health-fill{background:linear-gradient(90deg,#ff538f,#ff8b9f);color:#ff538f}.xp-fill{background:linear-gradient(90deg,#7a52ff,#cb8aff);color:#a876ff}.xp-wrap{margin-top:9px}.xp-label{display:flex;justify-content:space-between;color:#a69abf;font-size:9px;letter-spacing:1px;margin-bottom:5px}.hint{margin-top:9px;color:#aaa1bf;font-size:10px;letter-spacing:.25px}.controls-hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);color:#a59cb7;font-size:10px;letter-spacing:.7px;white-space:nowrap}.key{display:inline-block;padding:3px 6px;border:1px solid #ffffff2b;border-radius:4px;background:#ffffff0b;color:#e8ddff;font-size:9px;margin:0 2px}
+#notice{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:800 clamp(28px,7vw,62px) 'Barlow Condensed',sans-serif;letter-spacing:5px;color:#fff;text-shadow:0 0 35px #b75dff;opacity:0;transition:opacity .25s;white-space:nowrap}
+#overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 46%,#17112d65,rgba(5,5,14,.68));backdrop-filter:blur(3px);transition:opacity .35s,visibility .35s}#overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.card{width:min(440px,100%);padding:clamp(26px,6vw,46px);text-align:center;border:1px solid #c1a2ff35;border-radius:22px;background:linear-gradient(145deg,rgba(25,19,47,.94),rgba(10,10,24,.95));box-shadow:0 25px 100px #0009,0 0 55px #824cff17;position:relative;overflow:hidden}.card:before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,#d3baff,transparent)}.eyebrow{color:#c6a7ff;font-size:10px;letter-spacing:3px;font-weight:700}.card h1{font:800 clamp(42px,10vw,65px)/.92 'Barlow Condensed',sans-serif;letter-spacing:3px;margin:15px 0 12px;text-shadow:0 0 35px #9d5cff66}.card p{color:#b6adc9;font-size:13px;line-height:1.65;margin:0 auto 23px;max-width:330px}.instructions{display:flex;justify-content:center;gap:15px;margin:0 auto 25px;color:#aaa0bd;font-size:10px}.instructions span{white-space:nowrap}.primary{pointer-events:auto;cursor:pointer;border:1px solid #d6c0ff70;border-radius:9px;padding:13px 32px;color:white;background:linear-gradient(105deg,#6a3cbb,#a64fac);font:700 13px 'DM Sans',sans-serif;letter-spacing:1.7px;box-shadow:0 7px 25px #824cff40;transition:transform .15s,filter .15s}.primary:hover{transform:translateY(-2px);filter:brightness(1.17)}.footnote{margin-top:18px;color:#756c8b;font-size:9px;letter-spacing:1px}
+#mobile-controls{display:none;position:fixed;z-index:3;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;pointer-events:none;justify-content:space-between;align-items:flex-end;padding:0 20px}#stick{width:116px;height:116px;position:relative;pointer-events:auto;touch-action:none;border-radius:50%;border:1px solid #ddd0ff33;background:#1b17334f;backdrop-filter:blur(5px)}#stick:after{content:'';position:absolute;inset:35px;border-radius:50%;background:#a179df33;border:1px solid #c9aaff60}#knob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:linear-gradient(145deg,#a77bdf,#6246a8);border:1px solid #e5d7ff77;box-shadow:0 0 20px #9161d477;z-index:1;transform:translate(0,0)}.action-stack{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}.touch-button{border:1px solid #d4b8ff5e;color:#fff;background:linear-gradient(145deg,#412d6dce,#1d1734dd);border-radius:50%;width:70px;height:70px;font:700 10px 'DM Sans',sans-serif;letter-spacing:.6px;box-shadow:0 6px 24px #0006;touch-action:none}.touch-button.attack{width:83px;height:83px;background:linear-gradient(145deg,#9e47bd,#512c8c);box-shadow:0 0 25px #a24bff3d}.touch-button:active{transform:scale(.94);filter:brightness(1.3)}
+@media(max-width:640px){#hud{padding:14px 14px 128px}.brand-name{font-size:18px}.brand-sub{font-size:8px}.sigil{width:32px;height:32px}.stats{gap:6px}.stat{padding:8px 10px;min-width:67px}.stat-label{font-size:8px}.stat-value{font-size:18px}.center-top{top:94px}.bottom{align-items:flex-start}.player-panel{width:min(235px,63vw)}.controls-hint{display:none}#mobile-controls{display:flex}.hint{display:none}}
+@media(max-height:560px) and (min-width:641px){.center-top{top:75px}.bottom{padding-bottom:0}.controls-hint{bottom:18px}.stat{padding:6px 11px}}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<div id="hud">
+  <div class="topbar">
+    <div class="brand"><div class="sigil"><span>✦</span></div><div><div class="brand-name">SHADOW RISE</div><div class="brand-sub">THE HOLLOW</div></div></div>
+    <div class="stats"><div class="stat"><div class="stat-label">WAVE</div><div class="stat-value wave-value" id="wave-ui">01</div></div><div class="stat"><div class="stat-label">SHARDS</div><div class="stat-value" id="shards-ui">0</div></div></div>
+  </div>
+  <div class="center-top"><div class="wave-kicker">THE HOLLOW · NIGHTFALL</div><div class="wave-title" id="wave-title">THE AWAKENING</div><div class="enemy-count" id="enemy-count">5 WRAITHS REMAIN</div></div>
+  <div id="notice">SHADOW STRIKE</div>
+  <div class="bottom"><div class="player-panel"><div class="level-row"><span>VITALITY <span class="level-tag" id="level-ui">LV 01</span></span><span id="health-text">100 / 100</span></div><div class="bar"><div class="bar-fill health-fill" id="health-fill"></div></div><div class="xp-wrap"><div class="xp-label"><span>ESSENCE</span><span id="xp-text">0 / 100</span></div><div class="bar"><div class="bar-fill xp-fill" id="xp-fill" style="width:0%"></div></div></div><div class="hint">Defeat wraiths to gather essence & grow stronger.</div></div></div>
+  <div class="controls-hint"><span class="key">WASD</span> MOVE <span class="key">SPACE</span> STRIKE <span class="key">SHIFT</span> DASH</div>
+</div>
+<div id="mobile-controls"><div id="stick"><div id="knob"></div></div><div class="action-stack"><button class="touch-button" id="dash-button">DASH</button><button class="touch-button attack" id="attack-button">STRIKE</button></div></div>
+<div id="overlay"><div class="card"><div class="eyebrow" id="card-eyebrow">A SHADOW RISES</div><h1 id="card-title">ENTER<br>THE HOLLOW</h1><p id="card-copy">The veil has broken. Survive the wraiths, gather their essence, and become the thing they fear.</p><div class="instructions"><span>✦&nbsp; 5 foes per wave</span><span>✦&nbsp; Grow stronger</span></div><button class="primary" id="start-button">DESCEND</button><div class="footnote">WASD TO MOVE&nbsp; · &nbsp;SPACE TO STRIKE&nbsp; · &nbsp;SHIFT TO DASH</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080914);
+scene.fog=new THREE.FogExp2(0x080914,.018);
+const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,110);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9b9bff,0x171321,1.6));
+const moon=new THREE.DirectionalLight(0xd9d3ff,2.2);moon.position.set(-5,12,7);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-16;moon.shadow.camera.right=16;moon.shadow.camera.top=16;moon.shadow.camera.bottom=-16;scene.add(moon);
+const violetLight=new THREE.PointLight(0x742eff,40,22,2);violetLight.position.set(0,4,-5);scene.add(violetLight);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(44,96),new THREE.MeshStandardMaterial({color:0x191727,roughness:.84,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const arena=new THREE.Mesh(new THREE.RingGeometry(11.8,12,96),new THREE.MeshBasicMaterial({color:0x8153c7,transparent:true,opacity:.55,side:THREE.DoubleSide}));arena.rotation.x=-Math.PI/2;arena.position.y=.025;scene.add(arena);
+// Fine radial etching gives the arena a readable, ritual-circle silhouette.
+const ringMat=new THREE.MeshBasicMaterial({color:0x645080,transparent:true,opacity:.22});
+for(const radius of [3.2,6.4,9.5]){const r=new THREE.Mesh(new THREE.RingGeometry(radius-.012,radius+.012,96),ringMat);r.rotation.x=-Math.PI/2;r.position.y=.028;scene.add(r)}
+const grid=new THREE.GridHelper(88,44,0x55436f,0x352b48);grid.position.y=.018;grid.material.transparent=true;grid.material.opacity=.14;scene.add(grid);
+// Broken monoliths and luminous shards mark the limits of the arena.
+const rockMat=new THREE.MeshStandardMaterial({color:0x242037,roughness:.75,metalness:.22});
+for(let i=0;i<18;i++){
+ const a=i/18*Math.PI*2,rad=13.8+(i%3)*.65,h=1.2+(i%5)*.35;
+ const rock=new THREE.Mesh(new THREE.CylinderGeometry(.35+(i%2)*.18,.65,h,5,1),rockMat);rock.position.set(Math.cos(a)*rad,h/2,Math.sin(a)*rad);rock.rotation.y=i*1.7;rock.rotation.z=(i%2?.08:-.11);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+ if(i%2===0){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color:0x9e5bff,emissive:0x6727ba,emissiveIntensity:2,roughness:.25}));crystal.position.set(Math.cos(a)*rad,h+.25,Math.sin(a)*rad);crystal.rotation.y=i;scene.add(crystal)}
+}
+// Floating motes in the abyss.
+const moteGeo=new THREE.BufferGeometry(),moteCount=180,motePos=new Float32Array(moteCount*3);
+for(let i=0;i<moteCount;i++){motePos[i*3]=(Math.random()-.5)*42;motePos[i*3+1]=Math.random()*8+.3;motePos[i*3+2]=(Math.random()-.5)*42}
+moteGeo.setAttribute('position',new THREE.BufferAttribute(motePos,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xc69aff,size:.045,transparent:true,opacity:.65}));scene.add(motes);
+
+const hero=new THREE.Group();scene.add(hero);
+const shadowMaterial=new THREE.MeshStandardMaterial({color:0x171524,roughness:.62,metalness:.15});
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.82,5,10),new THREE.MeshStandardMaterial({color:0x211a35,roughness:.5,metalness:.25,emissive:0x211038,emissiveIntensity:.65}));body.position.y=1;body.castShadow=true;hero.add(body);
+const mantle=new THREE.Mesh(new THREE.ConeGeometry(.48,.9,7),new THREE.MeshStandardMaterial({color:0x171225,roughness:.7,side:THREE.DoubleSide}));mantle.position.set(0,.8,.05);mantle.rotation.x=Math.PI;mantle.castShadow=true;hero.add(mantle);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshStandardMaterial({color:0xb6a0a0,roughness:.68}));head.position.y=1.72;head.castShadow=true;hero.add(head);
+const hood=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshStandardMaterial({color:0x171225,roughness:.65,side:THREE.DoubleSide}));hood.position.y=1.78;hood.scale.set(1,1.12,1.05);hero.add(hood);
+const eyeMat=new THREE.MeshBasicMaterial({color:0xc49aff});for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);eye.position.set(x,1.76,-.245);hero.add(eye)}
+const swordPivot=new THREE.Group();swordPivot.position.set(.36,1.12,-.02);hero.add(swordPivot);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.105,1.25,.075),new THREE.MeshStandardMaterial({color:0xc7a0ff,emissive:0x773eff,emissiveIntensity:2.3,metalness:.55,roughness:.22}));blade.position.y=.62;blade.rotation.z=-.12;blade.castShadow=true;swordPivot.add(blade);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.13),new THREE.MeshStandardMaterial({color:0x8f68c8,metalness:.8,roughness:.22,emissive:0x3d1a68}));guard.position.set(0,.12,0);guard.rotation.z=-.12;swordPivot.add(guard);
+const hilt=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.3,8),new THREE.MeshStandardMaterial({color:0x292038,metalness:.6}));hilt.position.y=-.08; swordPivot.add(hilt);
+hero.position.set(0,0,0);
+
+const enemies=[];const enemyMats=[0x5f266e,0x742454,0x3f327f];
+function spawnWave(wave){
+ const amount=Math.min(4+wave,10);
+ for(let i=0;i<amount;i++){
+  const group=new THREE.Group();const color=enemyMats[i%enemyMats.length];
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.52,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.55,roughness:.48,metalness:.2}));core.position.y=.88;core.castShadow=true;group.add(core);
+  const lower=new THREE.Mesh(new THREE.ConeGeometry(.4,.78,7),new THREE.MeshStandardMaterial({color:0x1a1128,transparent:true,opacity:.86,roughness:.85}));lower.position.y=.38;lower.rotation.x=Math.PI;group.add(lower);
+  const eyeGlow=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xff83d3}));eyeGlow.position.set(0,.92,-.43);group.add(eyeGlow);
+  const aura=new THREE.Mesh(new THREE.SphereGeometry(.72,12,10),new THREE.MeshBasicMaterial({color:0x923dff,transparent:true,opacity:.08,side:THREE.BackSide}));aura.position.y=.85;group.add(aura);
+  const angle=(i/amount)*Math.PI*2+Math.random()*.3,dist=7+Math.random()*3;
+  group.position.set(hero.position.x+Math.cos(angle)*dist,0,hero.position.z+Math.sin(angle)*dist);
+  group.userData={hp:wave>2?2:1,maxHp:wave>2?2:1,speed:1.05+Math.min(wave*.06,.6),attack:0,hitFlash:0,phase:Math.random()*6.28,dead:false};scene.add(group);enemies.push(group);
+ }
+ updateEnemyUI();
+}
+
+let gameStarted=false,gameOver=false,wave=1,xp=0,level=1,shards=0,health=100,maxHealth=100;
+let attackCooldown=0,dashCooldown=0,dashTime=0,invulnerable=0,attackAnim=0,noticeTimer=0,wavePause=0;
+const keys={};let moveX=0,moveZ=0,stickActive=false,stickOrigin=null;
+const $=id=>document.getElementById(id);
+function updateHUD(){
+ $('level-ui').textContent=`LV ${String(level).padStart(2,'0')}`;$('health-text').textContent=`${Math.ceil(health)} / ${maxHealth}`;$('health-fill').style.width=`${Math.max(0,health/maxHealth*100)}%`;
+ $('xp-text').textContent=`${xp} / ${100+(level-1)*25}`;$('xp-fill').style.width=`${xp/(100+(level-1)*25)*100}%`;$('shards-ui').textContent=shards;
+ $('wave-ui').textContent=String(wave).padStart(2,'0');
+}
+function updateEnemyUI(){const n=enemies.filter(e=>!e.userData.dead).length;$('enemy-count').textContent=n===1?'1 WRAITH REMAINS':`${n} WRAITHS REMAIN`}
+function showNotice(text){$('notice').textContent=text;$('notice').style.opacity='1';noticeTimer=1.05}
+function addXP(amount){xp+=amount;while(xp>=100+(level-1)*25){xp-=100+(level-1)*25;level++;maxHealth+=12;health=Math.min(maxHealth,health+35);showNotice(`LEVEL ${level}`)}updateHUD()}
+function begin(){if(gameOver){location.reload();return}gameStarted=true;$('overlay').classList.add('hidden');showNotice('THE HUNT BEGINS')}
+$('start-button').addEventListener('click',begin);
+
+function doAttack(){if(!gameStarted||gameOver||attackCooldown>0)return;attackCooldown=.48;attackAnim=.36;showNotice('SHADOW STRIKE');
+ const facing=new THREE.Vector3(Math.sin(hero.rotation.y),0,-Math.cos(hero.rotation.y));let hits=0;
+ enemies.forEach(e=>{if(e.userData.dead)return;const delta=e.position.clone().sub(hero.position);const dist=delta.length();delta.y=0;const facingAngle=dist?facing.dot(delta.normalize()):1;
+  if(dist<3.25&&facingAngle>-.12){e.userData.hp--;e.userData.hitFlash=.2;e.userData.attack=.6;e.position.addScaledVector(facing,.65);hits++;
+   if(e.userData.hp<=0){e.userData.dead=true;scene.remove(e);xp+=24;shards++;if(Math.random()<.18)health=Math.min(maxHealth,health+8);addXP(0)}
+  }
+ });if(hits)updateEnemyUI();updateHUD();
+}
+function doDash(){if(!gameStarted||gameOver||dashCooldown>0)return;dashCooldown=1.05;dashTime=.22;invulnerable=.3}
+function damage(amount){if(invulnerable>0||gameOver)return;health=Math.max(0,health-amount);invulnerable=.62;updateHUD();showNotice('VEIL STRUCK');if(health<=0)endGame()}
+function endGame(){gameOver=true;$('card-eyebrow').textContent='THE VEIL CLAIMS ANOTHER';$('card-title').innerHTML='RISE<br>AGAIN';$('card-copy').textContent=`You reached wave ${wave} and gathered ${shards} shadow shards. The Hollow is still waiting.`;$('start-button').textContent='RETURN TO THE HOLLOW';$('overlay').classList.remove('hidden')}
+function nextWave(){wave++;wavePause=1.8;$('wave-title').textContent=['THE AWAKENING','VEILBREAKERS','THE DEEP HOLLOW','NIGHTFALL'][Math.min(wave-1,3)];$('wave-ui').textContent=String(wave).padStart(2,'0');showNotice(`WAVE ${wave}`);health=Math.min(maxHealth,health+18);updateHUD()}
+
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&!e.repeat)doAttack();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash()});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)doAttack()});
+$('attack-button').addEventListener('pointerdown',e=>{e.preventDefault();doAttack()});$('dash-button').addEventListener('pointerdown',e=>{e.preventDefault();doDash()});
+const stick=$('stick'),knob=$('knob');
+function stickMove(e){const rect=stick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=37,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}moveX=dx/max;moveZ=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{stickActive=true;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(stickActive)stickMove(e)});function resetStick(){stickActive=false;moveX=moveZ=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+
+const clock=new THREE.Clock();
+const cameraOffset=new THREE.Vector3(0,8.2,10.8);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+ motes.rotation.y=time*.012;
+ if(gameStarted&&!gameOver){
+  attackCooldown=Math.max(0,attackCooldown-dt);dashCooldown=Math.max(0,dashCooldown-dt);dashTime=Math.max(0,dashTime-dt);invulnerable=Math.max(0,invulnerable-dt);attackAnim=Math.max(0,attackAnim-dt);noticeTimer=Math.max(0,noticeTimer-dt);$('notice').style.opacity=noticeTimer>0?'1':'0';
+  let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+moveX;
+  let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+moveZ;
+  const magnitude=Math.hypot(x,z);if(magnitude>1){x/=magnitude;z/=magnitude}
+  if(magnitude>.08){const speed=dashTime>0?17:5.2;hero.position.x+=x*speed*dt;hero.position.z+=z*speed*dt;hero.rotation.y=Math.atan2(-x,-z)}
+  const radius=Math.hypot(hero.position.x,hero.position.z);if(radius>11.25){hero.position.x*=11.25/radius;hero.position.z*=11.25/radius}
+  body.position.y=1+Math.sin(time*8)*Math.min(magnitude,.8)*.04;
+  swordPivot.rotation.x=attackAnim>0?-.5:Math.sin(time*2)*.025;swordPivot.rotation.z=attackAnim>0?-1.5+attackAnim*2.8:-.08;
+  hero.visible=!(invulnerable>0&&Math.floor(time*18)%2===0);
+  for(const e of enemies){if(e.userData.dead)continue;const u=e.userData;u.phase+=dt*2.5;u.attack=Math.max(0,u.attack-dt);u.hitFlash=Math.max(0,u.hitFlash-dt);const dx=hero.position.x-e.position.x,dz=hero.position.z-e.position.z,dist=Math.hypot(dx,dz);
+   e.position.y=Math.sin(time*3+u.phase)*.08;e.rotation.y=Math.atan2(-dx,-dz);e.children[0].rotation.y+=dt*.8;
+   if(u.hitFlash>0)e.children[0].material.emissiveIntensity=2.2;else e.children[0].material.emissiveIntensity=.55;
+   if(dist>1.25){e.position.x+=dx/dist*u.speed*dt;e.position.z+=dz/dist*u.speed*dt}else if(u.attack<=0){u.attack=1.15;damage(7+wave)}
+  }
+  const alive=enemies.some(e=>!e.userData.dead);
+  if(!alive){if(wavePause<=0)nextWave();else{wavePause-=dt;if(wavePause<=0)spawnWave(wave)}}
+ }
+ const target=new THREE.Vector3(hero.position.x,1.05,hero.position.z);const desired=target.clone().add(cameraOffset);camera.position.lerp(desired,.075);camera.lookAt(target);
+ renderer.render(scene,camera);
+}
+spawnWave(wave);updateHUD();
+animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+</script>
+</body>
+</html>
