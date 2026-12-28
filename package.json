@@ -1,8 +1,0 @@
-{
-  "name": "open-city",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": { "start": "vite --host 0.0.0.0", "build": "vite build" },
-  "dependencies": { "@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest", "three": "latest", "@types/react": "latest" },
-  "devDependencies": {}
-}
