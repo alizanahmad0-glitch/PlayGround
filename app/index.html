@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Beatmon Battle</title>
+  <style>
+    :root { --ink:#17213b; --cream:#fff8dc; --pink:#ff4f8b; --cyan:#31d7f0; --yellow:#ffd84d; --green:#58dc89; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#9be3f2; font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); }
+    button { font:inherit; }
+    #game { position:relative; width:100%; height:100%; min-height:500px; overflow:hidden; background:linear-gradient(#91dcf4 0 58%,#69d3a0 58% 100%); }
+    #game:before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.35),transparent 28%), repeating-linear-gradient(135deg,transparent 0 46px,rgba(255,255,255,.08) 46px 48px); pointer-events:none; }
+    .cloud { position:absolute; width:130px; height:28px; border-radius:30px; background:rgba(255,255,255,.78); box-shadow:35px -18px 0 8px rgba(255,255,255,.78),72px -4px 0 2px rgba(255,255,255,.78); }
+    .cloud.c1 { left:8%; top:11%; } .cloud.c2 { right:9%; top:17%; transform:scale(.75); }
+    .mountains { position:absolute; left:-5%; right:-5%; bottom:42%; height:16%; background:linear-gradient(150deg,transparent 38%,#6ec2a2 39%) 0 0/33% 100%,linear-gradient(210deg,transparent 38%,#89ceb0 39%) 0 0/33% 100%; opacity:.75; }
+    .arena { position:absolute; left:0; right:0; bottom:29%; height:29%; border-top:4px solid rgba(23,33,59,.12); }
+    .platform { position:absolute; bottom:4%; width:34%; height:22%; border:4px solid var(--ink); border-radius:50%; background:#b4edcd; box-shadow:inset 0 -10px #79cca6; }
+    .platform.left { left:9%; } .platform.right { right:9%; }
+    .trainer { position:absolute; z-index:3; bottom:8%; width:8%; min-width:62px; height:25%; }
+    .trainer.left { left:4%; } .trainer.right { right:4%; transform:scaleX(-1); }
+    .head { position:absolute; left:22%; top:5%; width:56%; aspect-ratio:1; border:4px solid var(--ink); border-radius:50%; background:#f2b36f; }
+    .hair { position:absolute; left:12%; top:-8%; width:76%; height:48%; border:4px solid var(--ink); border-radius:55% 55% 20% 20%; background:#523c7a; }
+    .body { position:absolute; left:8%; bottom:0; width:84%; height:55%; border:4px solid var(--ink); border-radius:18px 18px 8px 8px; background:#ffdc52; }
+    .trainer.right .head { background:#e9a96a; } .trainer.right .hair { background:#b94d72; }
+    .trainer.right .body { background:#60b5e8; }
+    .monster { position:absolute; z-index:4; bottom:17%; width:170px; height:170px; filter:drop-shadow(0 10px 0 rgba(23,33,59,.12)); }
+    .monster.left { left:19%; } .monster.right { right:19%; transform:scaleX(-1); }
+    .monster svg { width:100%; height:100%; overflow:visible; }
+    .hit { animation:hit .28s ease; } @keyframes hit { 25%{transform:translateX(-18px) rotate(-8deg)} 55%{transform:translateX(15px) rotate(6deg)} }
+    .monster.right.hit { animation:hitRight .28s ease; } @keyframes hitRight { 25%{transform:scaleX(-1) translateX(-18px) rotate(-8deg)} 55%{transform:scaleX(-1) translateX(15px) rotate(6deg)} }
+    .attack { animation:attack .35s ease; } @keyframes attack { 50%{transform:translateX(55px) scale(1.08)} }
+    .monster.right.attack { animation:attackRight .35s ease; } @keyframes attackRight { 50%{transform:scaleX(-1) translateX(55px) scale(1.08)} }
+
+    #hud { position:absolute; z-index:10; top:20px; left:22px; right:22px; display:flex; justify-content:space-between; pointer-events:none; }
+    .status { width:min(32%,280px); border:4px solid var(--ink); border-radius:14px; background:rgba(255,248,220,.96); box-shadow:0 7px 0 rgba(23,33,59,.18); padding:9px 12px 10px; }
+    .status.right { text-align:right; }
+    .name-row { display:flex; justify-content:space-between; align-items:center; font-weight:900; letter-spacing:.5px; }
+    .level { font-size:14px; } .hp-track { height:12px; margin-top:8px; border:3px solid var(--ink); border-radius:10px; background:#ddd; overflow:hidden; }
+    .hp { height:100%; width:100%; border-radius:8px; background:var(--green); transition:width .35s,background .35s; }
+
+    #rhythm { position:absolute; z-index:20; left:50%; bottom:0; width:min(560px,52vw); height:32%; transform:translateX(-50%); }
+    #lanes { position:absolute; left:0; right:0; bottom:0; height:100%; border:4px solid var(--ink); border-bottom:0; border-radius:18px 18px 0 0; background:linear-gradient(90deg,rgba(255,79,139,.12),rgba(255,216,77,.12),rgba(49,215,240,.12),rgba(88,220,137,.12)); overflow:hidden; }
+    #lanes:before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 24.7%,rgba(23,33,59,.16) 25%,transparent 25.3%,transparent 49.7%,rgba(23,33,59,.16) 50%,transparent 50.3%,transparent 74.7%,rgba(23,33,59,.16) 75%,transparent 75.3%); }
+    .lane { position:absolute; top:0; bottom:0; width:25%; border:0; background:transparent; color:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .lane:nth-child(1){left:0}.lane:nth-child(2){left:25%}.lane:nth-child(3){left:50%}.lane:nth-child(4){left:75%}
+    .lane:active { background:rgba(255,255,255,.28); }
+    .key { position:absolute; z-index:25; bottom:18px; left:50%; transform:translateX(-50%); width:48px; height:48px; border:4px solid var(--ink); border-radius:50%; background:var(--cream); display:grid; place-items:center; font-size:18px; font-weight:1000; box-shadow:0 6px 0 var(--ink); }
+    .lane:nth-child(1) .key{background:#ff91b5}.lane:nth-child(2) .key{background:#ffe47a}.lane:nth-child(3) .key{background:#77dff0}.lane:nth-child(4) .key{background:#78e6a2}
+    .lane.flash .key { transform:translateX(-50%) translateY(5px); box-shadow:0 1px 0 var(--ink); }
+    .note { position:absolute; z-index:22; width:54px; height:54px; border:4px solid var(--ink); border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 5px 0 rgba(23,33,59,.25); }
+    .note.pink{background:var(--pink)}.note.yellow{background:var(--yellow)}.note.cyan{background:var(--cyan)}.note.green{background:var(--green)}
+    .note:after { content:""; position:absolute; inset:13px; border:3px solid rgba(255,255,255,.75); border-radius:50%; }
+
+    #combo { position:absolute; z-index:30; left:50%; bottom:37%; transform:translateX(-50%); text-align:center; font-weight:1000; text-shadow:3px 3px 0 var(--cream); pointer-events:none; }
+    #combo strong { display:block; font-size:24px; } #combo span { font-size:13px; letter-spacing:2px; }
+    #judgement { position:absolute; z-index:40; left:50%; top:18%; transform:translate(-50%,-50%) rotate(-4deg); font-size:38px; font-weight:1000; opacity:0; color:#fff; text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink); pointer-events:none; }
+    #judgement.show { animation:pop .55s ease; } @keyframes pop { 0%{opacity:0;transform:translate(-50%,20%) scale(.5) rotate(-4deg)} 20%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-4deg)} 100%{opacity:0;transform:translate(-50,-90%) scale(1) rotate(-4deg)} }
+    #banner { position:absolute; z-index:50; left:50%; top:42%; transform:translate(-50%,-50%); width:min(520px,86vw); padding:24px; border:5px solid var(--ink); border-radius:22px; background:var(--cream); box-shadow:12px 12px 0 rgba(23,33,59,.22); text-align:center; }
+    #banner h1 { margin:0 0 6px; font-size:44px; letter-spacing:-2px; } #banner p { margin:8px 0 16px; font-weight:bold; }
+    #start { border:4px solid var(--ink); border-radius:12px; background:var(--yellow); box-shadow:0 7px 0 var(--ink); padding:12px 26px; font-weight:1000; cursor:pointer; }
+    #start:active { transform:translateY(5px); box-shadow:0 2px 0 var(--ink); }
+    .hidden { display:none !important; }
+    #pause { position:absolute; z-index:60; right:22px; bottom:22px; width:46px; height:46px; border:4px solid var(--ink); border-radius:50%; background:var(--cream); font-weight:1000; cursor:pointer; }
+
+    @media (max-width:760px), (pointer:coarse) {
+      #game { min-height:420px; }
+      #hud { top:10px; left:8px; right:8px; } .status { width:38%; padding:6px 8px; }
+      .name-row { font-size:14px; } .level { font-size:11px; } .hp-track { height:10px; margin-top:5px; }
+      .arena { bottom:27%; height:31%; } .platform { width:36%; height:20%; } .platform.left{left:7%}.platform.right{right:7%}
+      .monster { width:126px; height:126px; bottom:13%; } .monster.left{left:15%}.monster.right{right:15%}
+      .trainer { display:none; }
+      #rhythm { width:min(94vw,520px); height:29%; } .key { width:42px; height:42px; font-size:15px; bottom:12px; }
+      .note { width:46px; height:46px; } #judgement { top:21%; font-size:29px; } #combo { bottom:34%; }
+      #pause { right:10px; bottom:10px; } #banner h1 { font-size:34px; }
+    }
+  </style>
+</head>
+<body>
+<div id="game">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="mountains"></div>
+  <div id="hud">
+    <div class="status"><div class="name-row"><span>SPARKITZ</span><span class="level">Lv.18</span></div><div class="hp-track"><div id="hp1" class="hp"></div></div></div>
+    <div class="status right"><div class="name-row"><span class="level">Lv.18</span><span>BULBEE</span></div><div class="hp-track"><div id="hp2" class="hp"></div></div></div>
+  </div>
+  <div class="arena"><div class="platform left"></div><div class="platform right"></div></div>
+  <div class="trainer left"><div class="hair"></div><div class="head"></div><div class="body"></div></div>
+  <div class="trainer right"><div class="hair"></div><div class="head"></div><div class="body"></div></div>
+  <div id="player" class="monster left">
+    <svg viewBox="0 0 180 180" aria-label="Electric monster"><ellipse cx="90" cy="145" rx="62" ry="20" fill="#eabf38" stroke="#17213b" stroke-width="5"/><path d="M45 112L24 84l28 7 10-42 25 27 26-27 10 42 29-7-21 28c10 25-5 42-31 43H73c-26-1-40-18-28-43z" fill="#ffdc52" stroke="#17213b" stroke-width="6" stroke-linejoin="round"/><circle cx="65" cy="96" r="8" fill="#17213b"/><circle cx="115" cy="96" r="8" fill="#17213b"/><circle cx="90" cy="119" r="7" fill="#ff7e62"/><path d="M72 123q18 19 36 0" fill="none" stroke="#17213b" stroke-width="5" stroke-linecap="round"/><path d="M54 62l-18-29 31 13M126 62l18-29-31 13" fill="#ffdc52" stroke="#17213b" stroke-width="6"/><path d="M67 139l-22 21M113 139l22 21" stroke="#17213b" stroke-width="9" stroke-linecap="round"/></svg>
+  </div>
+  <div id="enemy" class="monster right">
+    <svg viewBox="0 0 180 180" aria-label="Leaf monster"><ellipse cx="90" cy="145" rx="62" ry="20" fill="#58b77a" stroke="#17213b" stroke-width="5"/><path d="M54 148c-28-29-24-70 2-94 20-19 48-20 68-2 27 24 30 67 2 96z" fill="#70d68c" stroke="#17213b" stroke-width="6"/><path d="M90 53C72 31 84 13 112 16c18 2 24 16 10 32-9 10-19 14-32 5z" fill="#58dc89" stroke="#17213b" stroke-width="6"/><circle cx="68" cy="94" r="8" fill="#17213b"/><circle cx="112" cy="94" r="8" fill="#17213b"/><circle cx="90" cy="117" r="7" fill="#ef6f91"/><path d="M73 121q17 16 34 0" fill="none" stroke="#17213b" stroke-width="5" stroke-linecap="round"/><path d="M57 140l-25 20M123 140l25 20" stroke="#17213b" stroke-width="9" stroke-linecap="round"/></svg>
+  </div>
+
+  <div id="judgement">PERFECT!</div>
+  <div id="combo"><strong><span id="comboNum">0</span>x</strong><span>COMBO</span></div>
+  <div id="rhythm"><div id="lanes">
+    <button class="lane" data-lane="0"><span class="key">D</span></button>
+    <button class="lane" data-lane="1"><span class="key">F</span></button>
+    <button class="lane" data-lane="2"><span class="key">J</span></button>
+    <button class="lane" data-lane="3"><span class="key">K</span></button>
+  </div></div>
+  <button id="pause" aria-label="Pause">Ⅱ</button>
+  <div id="banner">
+    <h1>BEATMON BATTLE</h1>
+    <p>Hit the notes to power your moves.<br>D F J K or tap the lanes!</p>
+    <button id="start">START BATTLE</button>
+  </div>
+</div>
+<script>
+const lanes = [...document.querySelectorAll('.lane')];
+const laneBox = document.getElementById('lanes');
+const player = document.getElementById('player'), enemy = document.getElementById('enemy');
+const hp1 = document.getElementById('hp1'), hp2 = document.getElementById('hp2');
+const comboNum = document.getElementById('comboNum'), judgement = document.getElementById('judgement');
+const banner = document.getElementById('banner'), startBtn = document.getElementById('start'), pauseBtn = document.getElementById('pause');
+const colors=['pink','yellow','cyan','green'];
+let running=false, paused=false, last=0, spawn=0, beat=0, combo=0, score=0, pHp=100, eHp=100, notes=[], enemies=[];
+const targets=[.0,.0,.0,.0];
+function setHp(){ hp1.style.width=pHp+'%'; hp2.style.width=eHp+'%'; hp1.style.background=pHp>50?'#58dc89':pHp>25?'#ffd84d':'#ff4f8b'; hp2.style.background=eHp>50?'#58dc89':eHp>25?'#ffd84d':'#ff4f8b'; }
+function spawnNote(){
+  const lane=(Math.random()<.28&&notes.length)?((notes[notes.length-1].lane+1+Math.floor(Math.random()*3))%4):Math.floor(Math.random()*4);
+  const n=document.createElement('div'); n.className='note '+colors[lane]; n.dataset.lane=lane;
+  n.style.left=(lane*25+12.5)+'%'; n.style.top='-45px'; laneBox.appendChild(n);
+  notes.push({el:n,lane,y:-45});
+}
+function judgementText(text,type){ judgement.textContent=text; judgement.style.color=type==='bad'?'#ff6b82':type==='good'?'#31d7f0':'#ffd84d'; judgement.classList.remove('show'); void judgement.offsetWidth; judgement.classList.add('show'); }
+function animate(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),360); }
+function hitLane(lane){
+  if(!running||paused)return;
+  lanes[lane].classList.add('flash'); setTimeout(()=>lanes[lane].classList.remove('flash'),100);
+  let best=null,bestD=1e9;
+  for(const n of notes) if(n.lane===lane){ const d=Math.abs(n.y-laneBox.clientHeight-18); if(d<bestD){best=n;bestD=d;} }
+  if(best&&bestD<70){
+    notes.splice(notes.indexOf(best),1); best.el.remove();
+    if(bestD<24){ combo++; score+=300+combo*10; judgementText('PERFECT!','perfect'); pAttack(true); }
+    else if(bestD<48){ combo++; score+=150+combo*5; judgementText('GREAT','good'); pAttack(false); }
+    else{ combo++; score+=75; judgementText('GOOD','good'); pAttack(false); }
+  } else { combo=0; judgementText('MISS','bad'); enemyAttack(); }
+  comboNum.textContent=combo;
+}
+function pAttack(perfect){
+  animate(player,'attack'); setTimeout(()=>{animate(enemy,'hit'); eHp=Math.max(0,eHp-(perfect?9:6)); setHp(); if(eHp<=0) end(false);},180);
+}
+function enemyAttack(){
+  animate(enemy,'attack'); setTimeout(()=>{animate(player,'hit'); pHp=Math.max(0,pHp-7); setHp(); if(pHp<=0) end(true);},180);
+}
+function end(lost){ running=false; paused=false; banner.classList.remove('hidden'); banner.querySelector('h1').textContent=lost?'YOU GOT K.O.!':'BULBEE Fainted!'; banner.querySelector('p').innerHTML=lost?'One more battle? You can do it!':'Sparkitz wins with rhythm!'; startBtn.textContent='PLAY AGAIN'; }
+function reset(){ pHp=100;eHp=100;combo=0;score=0;beat=0;spawn=0;setHp();comboNum.textContent='0';notes.forEach(n=>n.el.remove());notes=[]; }
+function loop(t){
+  if(!running){last=t;return requestAnimationFrame(loop)}
+  if(!paused){
+    const dt=Math.min((t-last)/1000,.04); last=t; beat+=dt; spawn-=dt;
+    if(spawn<=0){spawnNote(); spawn=.48-Math.min(score/50000,.18);}
+    for(let i=notes.length-1;i>=0;i--){ const n=notes[i]; n.y+=dt*240; n.el.style.top=n.y+'px'; if(n.y>laneBox.clientHeight+55){n.el.remove();notes.splice(i,1);combo=0;comboNum.textContent='0';judgementText('MISS','bad');enemyAttack();} }
+  } else last=t;
+  requestAnimationFrame(loop);
+}
+lanes.forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();hitLane(i)}));
+window.addEventListener('keydown',e=>{ const k={d:0,f:1,j:2,k:3}[e.key.toLowerCase()]; if(k!==undefined&&!e.repeat)hitLane(k); if(e.key===' ')togglePause(); });
+function togglePause(){ if(!running)return; paused=!paused; if(paused){banner.classList.remove('hidden');banner.querySelector('h1').textContent='PAUSED';banner.querySelector('p').textContent='Take a breath. The beat will wait.';startBtn.textContent='RESUME';} }
+startBtn.addEventListener('click',()=>{ if(paused){paused=false;banner.classList.add('hidden');return;} reset();running=true;paused=false;banner.classList.add('hidden'); });
+pauseBtn.addEventListener('click',togglePause);
+setHp();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
